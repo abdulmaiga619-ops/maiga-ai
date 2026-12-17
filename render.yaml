@@ -2,7 +2,7 @@ services:
   - type: web
     name: am-properties-whatsapp-webhook
     runtime: go
-    rootDir: webhook
+    rootDir: whatsapp-bridge/webhook
     buildCommand: go build -o server .
     startCommand: ./server
     healthCheckPath: /health
