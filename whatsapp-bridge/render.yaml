@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: am-properties-whatsapp-webhook
+    runtime: go
+    rootDir: webhook
+    buildCommand: go build -o server .
+    startCommand: ./server
+    healthCheckPath: /health
+    envVars:
+      - key: WHATSAPP_WEBHOOK_VERIFY_TOKEN
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
