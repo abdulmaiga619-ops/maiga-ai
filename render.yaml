@@ -2,6 +2,7 @@ services:
   - type: web
     name: am-properties-whatsapp-webhook
     runtime: go
+    plan: free
     rootDir: whatsapp-bridge/webhook
     buildCommand: go build -o server .
     startCommand: ./server
