@@ -16,8 +16,11 @@ import (
 func main() {
 	verifyToken := os.Getenv("WHATSAPP_WEBHOOK_VERIFY_TOKEN")
 	appSecret := os.Getenv("META_APP_SECRET")
-	if verifyToken == "" || appSecret == "" {
-		log.Fatal("WHATSAPP_WEBHOOK_VERIFY_TOKEN and META_APP_SECRET must be configured")
+	if verifyToken == "" {
+		log.Fatal("WHATSAPP_WEBHOOK_VERIFY_TOKEN must be configured")
+	}
+	if appSecret == "" {
+		log.Print("META_APP_SECRET is not set; signed webhook POSTs will be rejected")
 	}
 
 	mux := http.NewServeMux()
@@ -34,6 +37,10 @@ func main() {
 		_, _ = io.WriteString(w, q.Get("hub.challenge"))
 	})
 	mux.HandleFunc("POST /webhook", func(w http.ResponseWriter, r *http.Request) {
+		if appSecret == "" {
+			http.Error(w, "webhook signature verification is not configured", http.StatusServiceUnavailable)
+			return
+		}
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 		if err != nil {
 			http.Error(w, "invalid payload", http.StatusRequestEntityTooLarge)
